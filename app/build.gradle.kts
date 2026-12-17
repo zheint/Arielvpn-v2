@@ -77,7 +77,6 @@ android {
     buildTypes {
         debug {
             // installs next to the release build instead of replacing it
-            applicationIdSuffix = ".debug"
             resValue("string", "app_name", "Arielvpn-v2")
         }
         if (providers.gradleProperty("zarp.audit").orNull == "true") {
