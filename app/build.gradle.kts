@@ -140,12 +140,17 @@ abstract class LauncherIconTask : DefaultTask() {
         val bytes = java.util.Base64.getMimeDecoder().decode(iconBase64.get().asFile.readText())
         val src = javax.imageio.ImageIO.read(java.io.ByteArrayInputStream(bytes))
         fun scaled(size: Int, padFraction: Double = 0.0): java.awt.image.BufferedImage {
-            val out = java.awt.image.BufferedImage(size, size, java.awt.image.BufferedImage.TYPE_INT_ARGB)
-            val g = out.createGraphics()
-            g.setRenderingHint(java.awt.RenderingHints.KEY_INTERPOLATION, java.awt.RenderingHints.VALUE_INTERPOLATION_BICUBIC)
             val inner = (size * (1.0 - padFraction)).toInt()
             val off = (size - inner) / 2
-            g.drawImage(src, off, off, inner, inner, null); g.dispose(); return out
+            val op = java.awt.image.AffineTransformOp(
+                java.awt.geom.AffineTransform.getScaleInstance(inner.toDouble() / src.width, inner.toDouble() / src.height),
+                java.awt.image.AffineTransformOp.TYPE_BICUBIC)
+            val scaledImg = op.filter(src, null)
+            val out = java.awt.image.BufferedImage(size, size, java.awt.image.BufferedImage.TYPE_INT_ARGB)
+            val raster = out.raster
+            val data = scaledImg.getRGB(0, 0, inner, inner, null, 0, inner)
+            out.setRGB(off, off, inner, inner, data, 0, inner)
+            return out
         }
         fun write(img: java.awt.image.BufferedImage, rel: String) {
             val f = resDirectory.get().asFile.resolve(rel); f.parentFile.mkdirs()
