@@ -29,6 +29,7 @@ import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.unit.sp
+import androidx.compose.ui.platform.LocalContext
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import io.github.feg55.zarp.core.EngineState
 import io.github.feg55.zarp.core.L
@@ -60,6 +61,9 @@ fun ZarpRoot(vm: MainViewModel, withVpnPermission: (() -> Unit) -> Unit) {
     var pendingOtherVpn by remember { mutableStateOf<(() -> Unit)?>(null) }
     var registeredViaVpn by rememberSaveable { mutableStateOf(false) }
     val scope = rememberCoroutineScope()
+    val voucherCtx = LocalContext.current
+    var voucherValid by rememberSaveable { mutableStateOf<Boolean?>(null) }
+    LaunchedEffect(Unit) { voucherValid = VoucherAuth.checkValid(voucherCtx) }
 
     fun connectWithPermission(action: () -> Unit) {
         val run = { withVpnPermission(action) }
@@ -98,7 +102,7 @@ fun ZarpRoot(vm: MainViewModel, withVpnPermission: (() -> Unit) -> Unit) {
     var autoTried by rememberSaveable { mutableStateOf(false) }
     LaunchedEffect(settings?.autoConnect) {
         val s = settings ?: return@LaunchedEffect
-        if (!autoTried && s.autoConnect && status.state == EngineState.Idle && (!s.usesWarp || s.tosAccepted || vm.accountRegistered)) {
+        if (voucherValid == true && !autoTried && s.autoConnect && status.state == EngineState.Idle && (!s.usesWarp || s.tosAccepted || vm.accountRegistered)) {
             autoTried = true
             if (!vm.foreignVpnActive()) guarded { vm.connect() }
         }
@@ -176,7 +180,9 @@ fun ZarpRoot(vm: MainViewModel, withVpnPermission: (() -> Unit) -> Unit) {
             confirmButton = { TextButton(onClick = { registeredViaVpn = false }) { Text(L.t("btn.back")) } },
         )
 
-        Scaffold(
+        if (voucherValid != true) {
+            VoucherScreen(onValid = { voucherValid = true })
+        } else Scaffold(
             containerColor = Zc.Back,
             bottomBar = {
                 NavigationBar(containerColor = Zc.Back) {

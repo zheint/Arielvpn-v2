@@ -103,6 +103,10 @@ fun HomeScreen(vm: MainViewModel, guarded: (() -> Unit) -> Unit, modifier: Modif
                 else -> "main.subtitle"
             }
             Text(L.t(subtitle), color = Zc.TextDim, fontSize = 14.sp, textAlign = TextAlign.Center)
+            val voucherCtx = androidx.compose.ui.platform.LocalContext.current
+            VoucherAuth.daysRemaining(voucherCtx)?.let { days ->
+                Text("Voucher သက်တမ်း $days ရက် ကျန်ပါတယ်", color = Zc.Accent, fontSize = 14.sp, textAlign = TextAlign.Center)
+            }
             vm.appRelease?.let { release ->
                 TextButton(onClick = { runCatching { uriHandler.openUri(release.page) } }) {
                     Text(L.t("update.download", release.version), color = Zc.Accent)
