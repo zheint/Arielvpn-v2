@@ -100,7 +100,7 @@ fun HomeScreen(vm: MainViewModel, guarded: (() -> Unit) -> Unit, modifier: Modif
             val subtitle = when {
                 cascade -> "cascade.hint"
                 status.strategy?.profile != null || settings?.useProxy == true -> "proxy.subtitle"
-                else -> "proxy.subtitle"
+                else -> "main.subtitle"
             }
             Text(L.t(subtitle), color = Zc.TextDim, fontSize = 14.sp, textAlign = TextAlign.Center)
             vm.appRelease?.let { release ->

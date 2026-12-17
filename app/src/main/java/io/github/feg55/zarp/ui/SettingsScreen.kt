@@ -69,6 +69,7 @@ fun SettingsScreen(vm: MainViewModel, modifier: Modifier = Modifier, registerWar
         SectionTitle(L.t("settings.connection"))
         DarkButton(L.t("apps.title"), { page = "apps" }, Modifier.fillMaxWidth())
         DarkButton(L.t("routing.title"), { page = "routing" }, Modifier.fillMaxWidth().padding(top = 8.dp))
+        DarkButton(L.t("warpPlus.title"), { page = "warpPlus" }, Modifier.fillMaxWidth().padding(top = 8.dp))
         SwitchRow(L.t("opt.autoConnect"), s.autoConnect, { v -> vm.updateSettings { it.copy(autoConnect = v) } })
         SwitchRow(L.t("opt.ipv6"), s.tunnelIpv6, { v -> vm.updateSettings { it.copy(tunnelIpv6 = v) } })
         var dns by remember(s.dns) { mutableStateOf(s.dns) }
@@ -85,8 +86,18 @@ fun SettingsScreen(vm: MainViewModel, modifier: Modifier = Modifier, registerWar
         }
 
         SectionTitle(L.t("settings.data"))
+        Text(L.t(if (deviceRegistered) "opt.deviceOn" else "opt.deviceOff"), color = Zc.Text, fontSize = 15.sp)
+        if (!deviceRegistered) {
+            val preparing = status.state == EngineState.Preparing
+            if (preparing) SettingsHint(status.detail.toString())
+            DarkButton(L.t(if (preparing) "btn.cancel" else "warpRegistration.start"),
+                if (preparing) ({ vm.cancel() }) else registerWarp, Modifier.fillMaxWidth().padding(top = 8.dp),
+                enabled = preparing || (!busy && status.state != EngineState.Connected))
+        }
         Row(Modifier.padding(top = 8.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             DarkButton(L.t("btn.clearResults"), { vm.clearResults() }, enabled = !busy)
+            DarkButton(L.t("btn.newDevice"), { vm.resetAccount(); deviceRegistered = vm.accountRegistered },
+                enabled = !busy && status.state != EngineState.Connected)
         }
 
         SectionTitle(L.t("settings.about"))
