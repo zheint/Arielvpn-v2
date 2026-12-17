@@ -33,7 +33,7 @@ detail.testing = {0}/{1}: {2}
 detail.vpnFailed = VPN شروع نشد: {0}
 detail.vpnRevoked = سیستم VPN را خاموش کرد
 err.noTraffic = Arielvpn متصل است، اما ترافیکی از آن عبور نمی‌کند
-err.notWarp = cdn-cgi/trace مقدار status={0} را نشان می‌دهد: ترافیک از Arielvpn عبور نمی‌کند
+err.notWarp = cdn-cgi/trace مقدار warp={0} را نشان می‌دهد: ترافیک از Arielvpn عبور نمی‌کند
 err.timeout = اتصال در {0} ثانیه برقرار نشد
 err.tos = ابتدا شرایط استفاده از Arielvpn را بپذیرید
 err.unsupported = در اندروید پشتیبانی نمی‌شود: {0}

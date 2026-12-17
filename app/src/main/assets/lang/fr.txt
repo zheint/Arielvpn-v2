@@ -37,7 +37,7 @@ detail.vpnFailed = Le VPN n’a pas démarré : {0}
 detail.vpnRevoked = Le VPN a été coupé par le système
 
 err.noTraffic = Arielvpn est connecté, mais le trafic ne passe pas par lui
-err.notWarp = cdn-cgi/trace indique status={0} : le trafic ne passe pas par Arielvpn
+err.notWarp = cdn-cgi/trace indique warp={0} : le trafic ne passe pas par Arielvpn
 err.timeout = pas de connexion en {0} s
 err.tos = acceptez d’abord les conditions d’utilisation de Arielvpn
 err.unsupported = non pris en charge sur Android : {0}

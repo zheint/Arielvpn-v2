@@ -37,7 +37,7 @@ detail.vpnFailed = VPN 未能启动：{0}
 detail.vpnRevoked = VPN 已被系统关闭
 
 err.noTraffic = Arielvpn 已连接，但流量没有经过它
-err.notWarp = cdn-cgi/trace 显示 status={0}：流量没有经过 Arielvpn
+err.notWarp = cdn-cgi/trace 显示 warp={0}：流量没有经过 Arielvpn
 err.timeout = {0} 秒内未连接
 err.tos = 请先接受 Arielvpn 服务条款
 err.unsupported = Android 上不支持：{0}

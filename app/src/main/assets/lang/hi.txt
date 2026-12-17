@@ -37,7 +37,7 @@ detail.vpnFailed = VPN शुरू नहीं हुआ: {0}
 detail.vpnRevoked = सिस्टम ने VPN बंद कर दिया
 
 err.noTraffic = Arielvpn कनेक्टेड है, लेकिन ट्रैफ़िक उससे होकर नहीं जा रहा
-err.notWarp = cdn-cgi/trace में status={0} है: ट्रैफ़िक Arielvpn से होकर नहीं जा रहा
+err.notWarp = cdn-cgi/trace में warp={0} है: ट्रैफ़िक Arielvpn से होकर नहीं जा रहा
 err.timeout = {0} सेकंड में कनेक्शन नहीं हुआ
 err.tos = पहले Arielvpn की सेवा शर्तें स्वीकार करें
 err.unsupported = Android पर समर्थित नहीं: {0}
