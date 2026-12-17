@@ -46,7 +46,6 @@ class MainActivity : ComponentActivity() {
                 ZarpRoot(vm = vm, withVpnPermission = ::withVpnPermission)
             }
         }
-        maybeAskBatteryExemption()
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU &&
             ContextCompat.checkSelfPermission(this, Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED
         ) {
@@ -54,12 +53,12 @@ class MainActivity : ComponentActivity() {
         }
     }
 
-    private fun maybeAskBatteryExemption() {
-        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.M) return
+    private fun maybeAskBatteryExemption(then: () -> Unit): Boolean {
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.M) return false
         val pm = getSystemService(Context.POWER_SERVICE) as PowerManager
-        if (pm.isIgnoringBatteryOptimizations(packageName)) return
+        if (pm.isIgnoringBatteryOptimizations(packageName)) return false
         val prefs = getSharedPreferences("arielvpn", Context.MODE_PRIVATE)
-        if (prefs.getBoolean("battery_asked", false)) return
+        if (prefs.getBoolean("battery_asked", false)) return false
         AlertDialog.Builder(this)
             .setTitle("Battery optimisation ဖျောက်ပေးပါ")
             .setMessage("ဖုန်းက battery သက်သာအောင် app ကို နောက်ကွယ်မှာ ပိတ်ပစ်ရင် connection ပြတ်နိုင်ပါတယ်။ Arielvpn-v2 ကို battery optimisation ကနေ ဖျောက်ခွင့် ပေးထားရင် connection တည်ငြိမ်ပါမယ်။")
@@ -81,13 +80,16 @@ class MainActivity : ComponentActivity() {
             }
             .setNegativeButton("နောက်မှ") { _, _ ->
                 prefs.edit().putBoolean("battery_asked", true).apply()
+                then()
             }
             .setCancelable(false)
             .show()
+        return true
     }
 
     /** Connection actions can start the VPN. */
     private fun withVpnPermission(action: () -> Unit) {
+        if (maybeAskBatteryExemption { withVpnPermission(action) }) return
         val intent = VpnService.prepare(this)
         if (intent == null) {
             action()

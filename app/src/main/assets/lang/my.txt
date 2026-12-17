@@ -45,10 +45,10 @@ err.timeout = no connection within {0} s
 err.tos = accept the Arielvpn Terms of Service first
 err.unsupported = not supported on Android: {0}
 
-hint.cancel = Press the button to cancel
-hint.connect = Press to connect. You can change the strategy in settings ⚙
-hint.disconnect = Press to disconnect
-hint.firstRun = Press it and Arielvpn will find the fastest strategy and connect Arielvpn
+hint.cancel = ရပ်ရန် ခလုတ်နှိပ်ပါ
+hint.connect = ချိတ်ရန် ခလုတ်နှိပ်ပါ
+hint.disconnect = ဖြုတ်ရန် ခလုတ်နှိပ်ပါ
+hint.firstRun = ခလုတ်နှိပ်လိုက်ပါ။ အကောင်းဆုံး လမ်းကြောင်းကို အလိုအလျောက် ရှာပြီး ချိတ်ပေးပါမယ်
 
 info.connect = ချိတ်ချိန်
 info.endpoint = Endpoint
@@ -128,12 +128,12 @@ settings.scanning = စစ်ဆေးမှု
 settings.strategy = Strategy
 
 status.connected = ချိတ်ထားတယ်
-status.connecting = ချိတ်နေတယ်...
+status.connecting = ချိတ်ဆက်နေသည်။ ခဏစောင့်ပေးပါ
 status.disconnected = မချိတ်ရသေးပါ
 status.disconnecting = ဖြတ်နေတယ်...
 status.error = အမှား
-status.preparing = ပြင်နေတယ်...
-status.searching = Server ရှာနေတယ်
+status.preparing = ပြင်ဆင်နေသည်။ ခဏစောင့်ပေးပါ
+status.searching = ချိတ်ဆက်ရန် server လမ်းကြောင်းများရှာနေသည်။ ခဏစောင့်ပေးပါ
 
 strategy.direct = Direct (no desync)
 strategy.directH2 = Direct over HTTP/2 (no desync)
