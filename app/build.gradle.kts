@@ -216,9 +216,7 @@ abstract class LauncherIconTask : DefaultTask() {
             }
             javax.imageio.ImageIO.write(out, "png", java.io.File(dir, name))
         }
-        mapOf("mdpi" to 48, "hdpi" to 72, "xhdpi" to 96, "xxhdpi" to 144, "xxxhdpi" to 192)
-            .forEach { (d, size) -> write(size, "mipmap-$d", "ic_launcher.png") }
-        write(432, "mipmap-xxxhdpi", "ic_launcher_foreground.png")
+        write(432, "drawable-xxxhdpi", "ic_launcher_foreground.png")
     }
 }
 val generateLauncherIcon = tasks.register<LauncherIconTask>("generateLauncherIcon") {
