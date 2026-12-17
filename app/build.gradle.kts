@@ -199,23 +199,3 @@ dependencies {
     testImplementation(libs.kotlinx.coroutines.test)
 }
 
-// Launcher icon: baby caricature logo (base64 source in app/icon-base64.txt,
-// binary files cannot be pushed through the connector). Generated at build time.
-abstract class LauncherIconTask : DefaultTask() {
-    @get:InputFile abstract val source: RegularFileProperty
-    @get:OutputDirectory abstract val outputDir: DirectoryProperty
-    @TaskAction fun generate() {
-        val dir = outputDir.get().dir("drawable-xxxhdpi").asFile.apply { mkdirs() }
-        java.io.File(dir, "ic_launcher_baby.png").writeBytes(
-            java.util.Base64.getMimeDecoder().decode(source.get().asFile.readText())
-        )
-    }
-}
-val generateLauncherIcon = tasks.register<LauncherIconTask>("generateLauncherIcon") {
-    source.set(layout.projectDirectory.file("icon-base64.txt"))
-    outputDir.set(layout.buildDirectory.dir("generated/launcherRes"))
-}
-android.sourceSets.getByName("main").res.srcDir(layout.buildDirectory.dir("generated/launcherRes"))
-tasks.matching { (it.name.startsWith("merge") || it.name.startsWith("process")) && it.name.endsWith("Resources") }.configureEach {
-    dependsOn(generateLauncherIcon)
-}
