@@ -39,11 +39,11 @@ class ZarpVpnService : VpnService() {
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
         when (intent?.action) {
             ACTION_START -> {
-                startForegroundCompat(intent.getStringExtra(EXTRA_SESSION) ?: "Zarp")
+                startForegroundCompat(intent.getStringExtra(EXTRA_SESSION) ?: "Arielvpn-v2")
                 val result = runCatching {
                     start(
                         socksPort = intent.getIntExtra(EXTRA_SOCKS_PORT, 0),
-                        session = intent.getStringExtra(EXTRA_SESSION) ?: "Zarp",
+                        session = intent.getStringExtra(EXTRA_SESSION) ?: "Arielvpn-v2",
                         dns = intent.getStringExtra(EXTRA_DNS).orEmpty(),
                         ipv6 = intent.getBooleanExtra(EXTRA_IPV6, true),
                         perApp = intent.getBooleanExtra(EXTRA_PER_APP, false),
@@ -84,7 +84,7 @@ class ZarpVpnService : VpnService() {
         check(tun == null) { "VPN already running" }
 
         val builder = Builder()
-            .setSession(session)
+            .setSession("Arielvpn-v2")
             .setMtu(MTU)
             .addAddress("10.111.222.1", 32)
             .setConfigureIntent(
@@ -170,18 +170,18 @@ class ZarpVpnService : VpnService() {
 
     private fun startForegroundCompat(session: String) {
         val nm = getSystemService(NotificationManager::class.java)
-        nm.createNotificationChannel(NotificationChannel(CHANNEL, L.t("notif.channel"), NotificationManager.IMPORTANCE_LOW))
+        nm.createNotificationChannel(NotificationChannel(CHANNEL, "Arielvpn-v2", NotificationManager.IMPORTANCE_LOW))
         val open = PendingIntent.getActivity(this, 0, Intent(this, MainActivity::class.java), PendingIntent.FLAG_IMMUTABLE)
         val disconnect = PendingIntent.getService(
             this, 1, Intent(this, ZarpVpnService::class.java).setAction(ACTION_DISCONNECT), PendingIntent.FLAG_IMMUTABLE,
         )
         val n = Notification.Builder(this, CHANNEL).setSmallIcon(R.drawable.ic_stat_zarp)
             .setColor(0xFFF48120.toInt())
-            .setContentTitle(L.t("notif.proxyTitle"))
-            .setContentText(session)
+            .setContentTitle("Arielvpn-v2")
+            .setContentText("ချိတ်ထားပါတယ်")
             .setContentIntent(open)
             .setOngoing(true)
-            .addAction(Notification.Action.Builder(null, L.t("tray.disconnect"), disconnect).build())
+            .addAction(Notification.Action.Builder(null, "ဖြုတ်မည်", disconnect).build())
             .build()
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE) {
             startForeground(NOTIFICATION_ID, n, ServiceInfo.FOREGROUND_SERVICE_TYPE_SPECIAL_USE)

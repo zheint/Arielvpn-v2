@@ -31,13 +31,13 @@ class ScanKeepAliveService : Service() {
     override fun onBind(intent: Intent?): IBinder? = null
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
         val manager = getSystemService(NotificationManager::class.java)
-        manager.createNotificationChannel(NotificationChannel(CHANNEL, L.t("notif.channel"), NotificationManager.IMPORTANCE_LOW))
+        manager.createNotificationChannel(NotificationChannel(CHANNEL, "Arielvpn-v2", NotificationManager.IMPORTANCE_LOW))
         val open = PendingIntent.getActivity(this, 10, Intent(this, MainActivity::class.java), PendingIntent.FLAG_IMMUTABLE)
         val cancel = PendingIntent.getService(this, 11, Intent(this, ScanKeepAliveService::class.java).setAction(CANCEL), PendingIntent.FLAG_IMMUTABLE)
         val notification = Notification.Builder(this, CHANNEL).setSmallIcon(R.drawable.ic_stat_zarp)
-            .setContentTitle(L.t("notif.scanTitle")).setContentText(L.t("notif.scanText"))
+            .setContentTitle("Arielvpn-v2").setContentText("ချိတ်ဆက်မှု စမ်းနေပါတယ်")
             .setContentIntent(open).setOngoing(true)
-            .addAction(Notification.Action.Builder(null, L.t("btn.cancel"), cancel).build()).build()
+            .addAction(Notification.Action.Builder(null, "ရပ်မည်", cancel).build()).build()
         if (Build.VERSION.SDK_INT >= 34) startForeground(2, notification, ServiceInfo.FOREGROUND_SERVICE_TYPE_SPECIAL_USE)
         else startForeground(2, notification)
         foreground = true
