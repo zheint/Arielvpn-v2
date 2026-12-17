@@ -1,6 +1,6 @@
 import java.awt.geom.AffineTransform
-import AffineTransformOp
-import BufferedImage
+import java.awt.image.AffineTransformOp
+import java.awt.image.BufferedImage
 import java.io.ByteArrayInputStream
 import java.util.Base64
 import javax.imageio.ImageIO
