@@ -60,8 +60,8 @@ class MainActivity : ComponentActivity() {
         val prefs = getSharedPreferences("arielvpn", Context.MODE_PRIVATE)
         if (prefs.getBoolean("battery_asked", false)) return false
         AlertDialog.Builder(this)
-            .setTitle("Battery optimisation ဖျောက်ပေးပါ")
-            .setMessage("ဖုန်းက battery သက်သာအောင် app ကို နောက်ကွယ်မှာ ပိတ်ပစ်ရင် connection ပြတ်နိုင်ပါတယ်။ Arielvpn-v2 ကို battery optimisation ကနေ ဖျောက်ခွင့် ပေးထားရင် connection တည်ငြိမ်ပါမယ်။")
+            .setTitle("Battery ကို \"No restrictions\" ထားပေးပါ")
+            .setMessage("ကျေးဇူးပြုပြီး Arielvpn-v2 ရဲ့ battery setting ကို \"No restrictions\" ထားပေးပါ။ မထားရင် ဖုန်းက battery သက်သာအောင် app ကို နောက်ကွယ်မှာ ပိတ်ပစ်နိုင်ပြီး connection ပြတ်သွားနိုင်ပါတယ်။ \"No restrictions\" ထားမှ connection မပြတ်ဘဲ တည်ငြိမ်ပါမယ်။")
             .setPositiveButton("ခွင့်ပေးမည်") { _, _ ->
                 prefs.edit().putBoolean("battery_asked", true).apply()
                 try {
