@@ -351,7 +351,5 @@ warpPlus.storageFailed = Could not save the Arielvpn device. Check free storage 
 btn.licenses = လိုင်စင်များ
 update.download = Arielvpn {0} download ဆွဲမည်
 
-battery.title = Battery optimisation ဖျောက်ပေးပါ
 battery.body = ဖုန်းက battery သက်သာအောင် app ကို နောက်ကွယ်မှာ ပိတ်ပစ်ရင် connection ပြတ်နိုင်ပါတယ်။ Arielvpn-v2 ကို battery optimisation ကနေ ဖျောက်ခွင့် ပေးထားရင် connection တည်ငြိမ်ပါမယ်။
-battery.allow = ခွင့်ပေးမည်
 battery.later = နောက်မှ
