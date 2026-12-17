@@ -236,14 +236,14 @@ class ZarpEngineTest {
     }
 
     @Test
-    fun `empty per-app selection refuses connection before opening any tunnel`() = runTest {
-        val env = Env(this, emptyMap(), AppSettings(perAppProxy = true))
+    fun `empty split tunnel bypass selection still connects all apps`() = runTest {
+        val env = Env(this, mapOf(
+            "warp-q-google6" to listOf(Outcome.Works(900, 100)),
+        ), AppSettings(perAppProxy = true))
         env.engine.load()
         env.engine.connect()
         advanceUntilIdle()
-        assertEquals(EngineState.Error, env.engine.status.value.state)
-        assertTrue(env.opened.isEmpty())
-        assertTrue(env.vpnStarts.isEmpty())
+        assertEquals(EngineState.Connected, env.engine.status.value.state)
     }
 
     @Before
