@@ -97,8 +97,8 @@ data class AppSettings(
     val autoConnect: Boolean = false,
     val customStrategies: String = StrategyCatalog.CUSTOM_TEMPLATE,
     val tosAccepted: Boolean = false,
-    val perAppProxy: Boolean = false,
-    val proxyApps: Set<String> = emptySet(),
+    val perAppProxy: Boolean = true,
+    val proxyApps: Set<String> = setOf("com.zhiliaoapp.musically", "com.ss.android.ugc.trill", "com.google.android.youtube"), // TikTok + YouTube bypass VPN by default
     val bypassLan: Boolean = false,
     val bypassCountries: Set<String> = emptySet(),
     val customEndpoints: String = "",
