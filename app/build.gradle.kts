@@ -68,7 +68,7 @@ android {
         debug {
             // installs next to the release build instead of replacing it
             applicationIdSuffix = ".debug"
-            resValue("string", "app_name", "Zarp debug")
+            resValue("string", "app_name", "Arielvpn-v2 debug")
         }
         if (providers.gradleProperty("zarp.audit").orNull == "true") {
             create("audit") {
@@ -78,7 +78,7 @@ android {
             }
         }
         release {
-            resValue("string", "app_name", "Zarp")
+            resValue("string", "app_name", "Arielvpn-v2")
             // without the variables the release APK stays unsigned
             signingConfig = signingConfigs.findByName("release")
             isMinifyEnabled = true
