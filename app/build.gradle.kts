@@ -228,7 +228,7 @@ val generateLauncherIcon = tasks.register("generateLauncherIcon") {
         javax.imageio.ImageIO.write(fg, "png", java.io.File(fgDir, "ic_launcher_foreground.png"))
     }
 }
-android.sourceSets.getByName("main").res.srcDir(launcherResDir)
-tasks.matching { it.name.startsWith("process") && it.name.endsWith("Resources") }.configureEach {
+android.sourceSets.getByName("main").res.srcDir(launcherResDir.get().asFile)
+tasks.matching { (it.name.startsWith("merge") || it.name.startsWith("process")) && it.name.endsWith("Resources") }.configureEach {
     dependsOn(generateLauncherIcon)
 }
