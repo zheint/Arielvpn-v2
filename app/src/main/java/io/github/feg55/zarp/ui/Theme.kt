@@ -10,22 +10,22 @@ import androidx.compose.ui.graphics.Color
  * phone screens show dark grays brighter than a desktop monitor.
  */
 object Zc {
-    val Back = Color(0xFF0F1015)
-    val Panel = Color(0xFF181B21)
-    val PanelHover = Color(0xFF21252D)
-    val Border = Color(0xFF2A2E38)
-    val BorderHover = Color(0xFF3B404C)
+    val Back = Color(0xFF0A1630)
+    val Panel = Color(0xFF162A54)
+    val PanelHover = Color(0xFF1E3868)
+    val Border = Color(0xFF2A4A7A)
+    val BorderHover = Color(0xFF3A649C)
 
     // not pure white: it hurts on a dark background
-    val Text = Color(0xFFC4C8D0)
-    val TextDim = Color(0xFF808692)
-    val TextDisabled = Color(0xFF4E535E)
-    val OnAccent = Color(0xFF1E140C)
-    val Accent = Color(0xFFF48120) // Cloudflare orange
-    val Busy = Color(0xFF5096FF)
-    val Ok = Color(0xFF40C478)
+    val Text = Color(0xFFFFFFFF)
+    val TextDim = Color(0xFFAABEDC)
+    val TextDisabled = Color(0xFF6E82A6)
+    val OnAccent = Color(0xFF04121F)
+    val Accent = Color(0xFF00BFFF) // Ariel cyan
+    val Busy = Color(0xFF00E6BE)
+    val Ok = Color(0xFF00E6BE)
     val Bad = Color(0xFFE85454)
-    val Off = Color(0xFF464B58)
+    val Off = Color(0xFF3A4E72)
 }
 
 private val Colors = darkColorScheme(

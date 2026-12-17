@@ -122,8 +122,8 @@ fun EndpointsScreen(vm: MainViewModel, back: () -> Unit, modifier: Modifier = Mo
     val accountBusy by vm.accountBusy.collectAsStateWithLifecycle()
     val busy = vm.status.collectAsStateWithLifecycle().value.state.busy || importing.loading || accountBusy
     var custom by rememberSaveable(s.customEndpoints) { mutableStateOf(s.customEndpoints) }
-    var useProxy by rememberSaveable(s.useProxy, s.proxyUri) { mutableStateOf(s.useProxy) }
-    var cascade by rememberSaveable(s.useProxy, s.cascade) { mutableStateOf(s.cascade) }
+    var useProxy by rememberSaveable(s.useProxy, s.proxyUri) { mutableStateOf(true) }
+    var cascade by rememberSaveable(s.useProxy, s.cascade) { mutableStateOf(false) }
     val cascadeEnabled = useProxy && cascade
     var uri by rememberSaveable(s.proxyUri) { mutableStateOf(s.proxyUri) }
     val endpointValid = remember(custom) { runCatching { EndpointParser.parse(custom) }.isSuccess }
@@ -136,41 +136,13 @@ fun EndpointsScreen(vm: MainViewModel, back: () -> Unit, modifier: Modifier = Mo
     LazyColumn(modifier.fillMaxSize(), contentPadding = PaddingValues(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
         item {
             SettingsHeader(L.t("endpoint.title"), back)
-            SwitchRow(L.t("proxy.enable"), useProxy, { enabled ->
-                if (enabled && Subscription.explainSource(s.proxyUri) != null) useProxy = true
-                else {
-                    useProxy = enabled
-                    vm.setServerMode(enabled)
-                }
-            }, enabled = !busy)
             if (useProxy) {
-                SwitchRow(L.t("cascade.title"), cascade, { cascade = it }, enabled = !busy)
                 SettingsHint(L.t(if (cascadeEnabled) "cascade.hint" else "proxy.hint"))
                 DarkField(uri, { uri = it.take(16_384) }, L.t("proxy.link"), monospace = true, uriInput = true, modifier = Modifier.heightIn(min = 100.dp))
                 if (issue != null && uri.isNotBlank()) SettingsHint(issue.toString(), error = true)
                 else if (uri.isNotBlank()) SettingsHint(L.t(if (subscription) "proxy.sourceSubscription" else "proxy.sourceLink"))
                 if (importing.loading) SettingsHint(L.t("proxy.subLoading"))
                 importing.error?.let { SettingsHint(it.toString(), error = true) }
-            }
-            if (!useProxy || cascadeEnabled) {
-                SectionTitle(L.t("endpoint.warp"))
-                var warpPlus by remember { mutableStateOf(false) }
-                if (warpPlus) androidx.compose.material3.AlertDialog(
-                    onDismissRequest = { warpPlus = false },
-                    text = { WarpPlusScreen(vm, { warpPlus = false }, Modifier.heightIn(max = 580.dp)) },
-                    confirmButton = {},
-                )
-                DarkButton(L.t("warpPlus.title"), { warpPlus = true }, Modifier.fillMaxWidth())
-                SettingsHint(L.t("endpoint.hint"))
-                DarkField(custom, { custom = it }, "IP:port / [IPv6]:port", monospace = true, modifier = Modifier.heightIn(min = 130.dp))
-                if (!endpointValid) SettingsHint(L.t("endpoint.invalid"), error = true)
-                if (custom.isNotBlank()) DarkButton(L.t("endpoint.reset"), { custom = "" }, enabled = !busy)
-            }
-            if (useProxy && !cascadeEnabled) {
-                SectionTitle(L.t("endpoint.warp"))
-                DarkField(custom, {}, "IP:port / [IPv6]:port", monospace = true, enabled = false,
-                    modifier = Modifier.heightIn(min = 70.dp, max = 120.dp))
-                SettingsHint(L.t("server.warpOnly"))
             }
             SettingsHint(L.t("endpoint.applies"))
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {

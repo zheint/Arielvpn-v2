@@ -1,16 +1,16 @@
-<!-- Zarp icon: white bolt on the orange circle (desktop Theme.AppImage) -->
+<!-- Arielvpn-v2 icon B: white A inside a teal circle -->
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
     android:width="108dp"
     android:height="108dp"
     android:viewportWidth="108"
     android:viewportHeight="108">
-    <group
-        android:scaleX="2.1"
-        android:scaleY="2.1"
-        android:translateX="20.4"
-        android:translateY="20.4">
-        <path
-            android:fillColor="#FFFFFFFF"
-            android:pathData="M18,5 L9,18 L15,18 L13,27 L23,13 L17,13 Z" />
-    </group>
+    <path
+        android:pathData="M54,24 a30,30 0 1,0 0.01,0"
+        android:strokeColor="#00E6BE"
+        android:strokeWidth="5"
+        android:fillColor="#00000000" />
+    <path
+        android:fillColor="#FFFFFFFF"
+        android:fillType="evenOdd"
+        android:pathData="M54,35 L69,73 L61,73 L57.5,63 L50.5,63 L47,73 L39,73 Z M54,48 L56.8,56 L51.2,56 Z" />
 </vector>

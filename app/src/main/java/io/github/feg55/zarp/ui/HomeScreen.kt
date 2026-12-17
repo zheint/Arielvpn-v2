@@ -95,12 +95,12 @@ fun HomeScreen(vm: MainViewModel, guarded: (() -> Unit) -> Unit, modifier: Modif
                 .padding(horizontal = 24.dp, vertical = 16.dp),
             horizontalAlignment = Alignment.CenterHorizontally,
         ) {
-            Text("Zarp", color = Zc.Text, fontSize = 28.sp, fontWeight = FontWeight.Bold)
+            Text("Arielvpn-v2", color = Zc.Text, fontSize = 28.sp, fontWeight = FontWeight.Bold)
             val cascade = status.strategy?.cascade ?: (settings?.useProxy == true && settings?.cascade == true)
             val subtitle = when {
                 cascade -> "cascade.hint"
                 status.strategy?.profile != null || settings?.useProxy == true -> "proxy.subtitle"
-                else -> "main.subtitle"
+                else -> "proxy.subtitle"
             }
             Text(L.t(subtitle), color = Zc.TextDim, fontSize = 14.sp, textAlign = TextAlign.Center)
             vm.appRelease?.let { release ->

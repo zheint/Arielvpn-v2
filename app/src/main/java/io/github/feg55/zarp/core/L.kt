@@ -15,6 +15,7 @@ object L {
     data class Language(val code: String, val nativeName: String)
 
     val languages = listOf(
+        Language("my", "မြန်မာ"),
         Language("en", "English"),
         Language("ru", "Русский"),
         Language("es", "Español"),
