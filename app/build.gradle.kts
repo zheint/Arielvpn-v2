@@ -32,12 +32,12 @@ android {
     ndkVersion = "29.0.14206865"
 
     defaultConfig {
-        applicationId = "io.github.feg55.zarp"
+        applicationId = "top.cloudgateapp.arielvpn"
         minSdk = 26
         targetSdk = 36
         // CI passes -Pzarp.versionCode / -Pzarp.versionName from the release tag
-        versionCode = providers.gradleProperty("zarp.versionCode").orNull?.toInt() ?: 1
-        versionName = providers.gradleProperty("zarp.versionName").orNull ?: "0.1.0"
+        versionCode = providers.gradleProperty("zarp.versionCode").orNull?.toInt() ?: 100
+        versionName = providers.gradleProperty("zarp.versionName").orNull ?: "1.0.0"
 
         ndk { abiFilters += abis }
         externalNativeBuild {
