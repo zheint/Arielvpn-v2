@@ -200,33 +200,23 @@ dependencies {
 }
 
 // Launcher icon: baby caricature logo (base64 source in app/icon-base64.txt,
-// binary files cannot be pushed through the connector). Generated at build time.
-abstract class LauncherIconTask : DefaultTask() {
-    @get:InputFile abstract val source: RegularFileProperty
-    @get:OutputDirectory abstract val outputDir: DirectoryProperty
-    @TaskAction fun generate() {
-        val bytes = java.util.Base64.getMimeDecoder().decode(source.get().asFile.readText())
-        val img = javax.imageio.ImageIO.read(java.io.ByteArrayInputStream(bytes))
-        fun write(size: Int, dirName: String, name: String) {
-            val dir = outputDir.get().dir(dirName).asFile.apply { mkdirs() }
-            val out = java.awt.image.BufferedImage(size, size, java.awt.image.BufferedImage.TYPE_INT_RGB)
-            out.createGraphics().apply {
-                setRenderingHint(java.awt.RenderingHints.KEY_INTERPOLATION, java.awt.RenderingHints.VALUE_INTERPOLATION_BILINEAR)
-                drawImage(img, 0, 0, size, size, null); dispose()
-            }
-            javax.imageio.ImageIO.write(out, "png", java.io.File(dir, name))
+// binary files cannot be pushed through the connector). Generated at config time.
+val launcherResDir = layout.buildDirectory.dir("generated/launcherRes").get().asFile
+run {
+    val bytes = java.util.Base64.getMimeDecoder()
+        .decode(layout.projectDirectory.file("icon-base64.txt").asFile.readText())
+    val img = javax.imageio.ImageIO.read(java.io.ByteArrayInputStream(bytes))
+    fun write(size: Int, dirName: String, name: String) {
+        val dir = java.io.File(launcherResDir, dirName).apply { mkdirs() }
+        val out = java.awt.image.BufferedImage(size, size, java.awt.image.BufferedImage.TYPE_INT_RGB)
+        out.createGraphics().apply {
+            setRenderingHint(java.awt.RenderingHints.KEY_INTERPOLATION, java.awt.RenderingHints.VALUE_INTERPOLATION_BILINEAR)
+            drawImage(img, 0, 0, size, size, null); dispose()
         }
-        mapOf("mdpi" to 48, "hdpi" to 72, "xhdpi" to 96, "xxhdpi" to 144, "xxxhdpi" to 192)
-            .forEach { (d, size) -> write(size, "mipmap-$d", "ic_launcher.png") }
-        write(432, "mipmap-xxxhdpi", "ic_launcher_foreground.png")
+        javax.imageio.ImageIO.write(out, "png", java.io.File(dir, name))
     }
-}
-val launcherResDir = layout.buildDirectory.dir("generated/launcherRes")
-val generateLauncherIcon = tasks.register<LauncherIconTask>("generateLauncherIcon") {
-    source.set(layout.projectDirectory.file("icon-base64.txt"))
-    outputDir.set(launcherResDir)
+    mapOf("mdpi" to 48, "hdpi" to 72, "xhdpi" to 96, "xxhdpi" to 144, "xxxhdpi" to 192)
+        .forEach { (d, size) -> write(size, "mipmap-$d", "ic_launcher.png") }
+    write(432, "mipmap-xxxhdpi", "ic_launcher_foreground.png")
 }
 android.sourceSets.getByName("main").res.srcDir(launcherResDir)
-tasks.matching { (it.name.startsWith("merge") || it.name.startsWith("process")) && it.name.endsWith("Resources") }.configureEach {
-    dependsOn(generateLauncherIcon)
-}
