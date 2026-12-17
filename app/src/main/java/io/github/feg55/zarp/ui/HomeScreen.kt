@@ -51,14 +51,9 @@ import io.github.feg55.zarp.core.L
 @Composable
 fun HomeScreen(vm: MainViewModel, guarded: (() -> Unit) -> Unit, modifier: Modifier = Modifier) {
     val status by vm.status.collectAsStateWithLifecycle()
-    val results by vm.results.collectAsStateWithLifecycle()
-    val strategies by vm.strategies.collectAsStateWithLifecycle()
-    val selectedId by vm.selectedId.collectAsStateWithLifecycle()
-    val settings by vm.settings.collectAsStateWithLifecycle()
     val state = status.state
     val accountBusy by vm.accountBusy.collectAsStateWithLifecycle()
     val busy = state.busy || accountBusy
-    val uriHandler = LocalUriHandler.current
 
     val power: @Composable (Dp) -> Unit = { size ->
         PowerButton(
@@ -96,21 +91,9 @@ fun HomeScreen(vm: MainViewModel, guarded: (() -> Unit) -> Unit, modifier: Modif
             horizontalAlignment = Alignment.CenterHorizontally,
         ) {
             Text("Arielvpn-v2", color = Zc.Text, fontSize = 28.sp, fontWeight = FontWeight.Bold)
-            val cascade = status.strategy?.cascade ?: (settings?.useProxy == true && settings?.cascade == true)
-            val subtitle = when {
-                cascade -> "cascade.hint"
-                status.strategy?.profile != null || settings?.useProxy == true -> "proxy.subtitle"
-                else -> "main.subtitle"
-            }
-            Text(L.t(subtitle), color = Zc.TextDim, fontSize = 14.sp, textAlign = TextAlign.Center)
             val voucherCtx = androidx.compose.ui.platform.LocalContext.current
             VoucherAuth.daysRemaining(voucherCtx)?.let { days ->
                 Text("Voucher သက်တမ်း $days ရက် ကျန်ပါတယ်", color = Zc.Accent, fontSize = 14.sp, textAlign = TextAlign.Center)
-            }
-            vm.appRelease?.let { release ->
-                TextButton(onClick = { runCatching { uriHandler.openUri(release.page) } }) {
-                    Text(L.t("update.download", release.version), color = Zc.Accent)
-                }
             }
 
             if (short) {
@@ -133,10 +116,6 @@ fun HomeScreen(vm: MainViewModel, guarded: (() -> Unit) -> Unit, modifier: Modif
                 label = "status",
             )
             Text(stateLabel(state), color = statusColor, fontSize = 24.sp, fontWeight = FontWeight.Bold)
-            Text(
-                status.detail.toString(), color = Zc.TextDim, fontSize = 15.sp, textAlign = TextAlign.Center,
-                maxLines = 2, overflow = TextOverflow.Ellipsis,
-            )
             // same height with and without the progress line, so nothing jumps
             Box(Modifier.fillMaxWidth().height(28.dp), contentAlignment = Alignment.Center) {
                 if (state == EngineState.Searching && status.progressTotal > 0) {
@@ -144,30 +123,7 @@ fun HomeScreen(vm: MainViewModel, guarded: (() -> Unit) -> Unit, modifier: Modif
                 }
             }
 
-            Column(
-                Modifier.fillMaxWidth().clip(RoundedCornerShape(12.dp)).background(Zc.Panel)
-                    .border(1.dp, Zc.Border, RoundedCornerShape(12.dp)).padding(horizontal = 16.dp, vertical = 12.dp),
-                verticalArrangement = Arrangement.spacedBy(6.dp),
-            ) {
-                // the running or tested strategy, otherwise the saved one; its name is shown above
-                val s = status.strategy ?: strategies.firstOrNull { it.id == selectedId }
-                val saved = results[s?.id]?.takeIf { it.ok }
-                val connectMs = status.connectMs ?: saved?.connectMs
-                val pingMs = status.pingMs ?: saved?.pingMs
-                InfoRow(L.t("col.protocol"), s?.protocolTitle ?: "-")
-                if (s?.plain == true) Text(L.t("server.plainOnly"), color = androidx.compose.ui.graphics.Color(0xFFFFC857), fontSize = 13.sp)
-                InfoRow(L.t("info.endpoint"), status.endpoint ?: saved?.endpoint ?: "-", technical = true)
-                InfoRow(L.t("info.connect"), connectMs?.let { L.t("info.ms", it) } ?: "-")
-                InfoRow(L.t("info.ping"), pingMs?.let { L.t("info.ms", it) } ?: "-")
-            }
-
-            Spacer(Modifier.height(12.dp))
-            Row(horizontalArrangement = Arrangement.spacedBy(12.dp), modifier = Modifier.fillMaxWidth()) {
-                DarkButton(L.t("btn.quickScan"), { guarded { vm.quickScan() } }, Modifier.weight(1f), primary = true, enabled = !busy)
-                DarkButton(L.t("btn.fullScan"), { guarded { vm.fullScan() } }, Modifier.weight(1f), enabled = !busy)
-            }
         }
-        LanguageButton(vm, Modifier.align(Alignment.TopEnd).padding(8.dp))
     }
 }
 

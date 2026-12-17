@@ -186,7 +186,7 @@ fun VoucherScreen(onValid: () -> Unit) {
         Text("Arielvpn-v2", color = Zc.Text, fontSize = 30.sp, fontWeight = FontWeight.Bold)
         Spacer(Modifier.height(8.dp))
         Text(
-            "Voucher code ထည့်ပြီး ဝင်ပါ\nဖုန်း ၁ လုံး · ၃၀ ရက်",
+            "Voucher code ထည့်ပြီး ဝင်ပါ",
             color = Zc.TextDim, fontSize = 15.sp, textAlign = TextAlign.Center,
         )
         Spacer(Modifier.height(32.dp))

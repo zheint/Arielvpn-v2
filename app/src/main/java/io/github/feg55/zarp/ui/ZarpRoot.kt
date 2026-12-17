@@ -182,38 +182,7 @@ fun ZarpRoot(vm: MainViewModel, withVpnPermission: (() -> Unit) -> Unit) {
 
         if (voucherValid != true) {
             VoucherScreen(onValid = { voucherValid = true })
-        } else Scaffold(
-            containerColor = Zc.Back,
-            bottomBar = {
-                NavigationBar(containerColor = Zc.Back) {
-                    Tab.entries.forEach { t ->
-                        NavigationBarItem(
-                            selected = tab == t,
-                            onClick = { tab = t },
-                            icon = { Icon(t.icon, contentDescription = null) },
-                            label = { Text(L.t(t.key)) },
-                            colors = NavigationBarItemDefaults.colors(
-                                selectedIconColor = Zc.Accent,
-                                selectedTextColor = Zc.Accent,
-                                indicatorColor = Zc.Accent.copy(alpha = 0.16f),
-                                unselectedIconColor = Zc.TextDim,
-                                unselectedTextColor = Zc.TextDim,
-                            ),
-                        )
-                    }
-                }
-            },
-        ) { padding ->
-            val m = Modifier.padding(padding)
-            when (tab) {
-                Tab.Home -> HomeScreen(vm, guarded, m)
-                Tab.Strategies -> StrategiesScreen(vm, guarded, m)
-                Tab.Logs -> LogsScreen(vm, m)
-                Tab.Settings -> SettingsScreen(vm, m, registerWarp = {
-                    withWarpConsent { register(vm.foreignVpnActive()) }
-                })
-            }
-        }
+        } else HomeScreen(vm, guarded)
       }
     }
 }
