@@ -36,8 +36,8 @@ android {
         minSdk = 26
         targetSdk = 36
         // CI passes -Pzarp.versionCode / -Pzarp.versionName from the release tag
-        versionCode = providers.gradleProperty("zarp.versionCode").orNull?.toInt() ?: 100
-        versionName = providers.gradleProperty("zarp.versionName").orNull ?: "1.0.0"
+        versionCode = providers.gradleProperty("zarp.versionCode").orNull?.toInt() ?: 101
+        versionName = providers.gradleProperty("zarp.versionName").orNull ?: "1.0.1"
 
         ndk { abiFilters += abis }
         externalNativeBuild {

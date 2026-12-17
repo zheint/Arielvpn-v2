@@ -11,6 +11,14 @@
     <!-- VPN app selection needs all installed internet-capable apps, including apps without a launcher. -->
     <uses-permission android:name="android.permission.QUERY_ALL_PACKAGES"
         tools:ignore="QueryAllPackagesPermission" />
+    <!-- Split Tunnel app list: launcher apps stay visible even where the
+         OEM gates QUERY_ALL_PACKAGES behind a default-deny toggle. -->
+    <queries>
+        <intent>
+            <action android:name="android.intent.action.MAIN" />
+            <category android:name="android.intent.category.LAUNCHER" />
+        </intent>
+    </queries>
 
     <application
         android:name=".ZarpApp"

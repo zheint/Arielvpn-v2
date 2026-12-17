@@ -1,5 +1,6 @@
 package io.github.feg55.zarp.ui
 
+import android.content.Intent
 import android.content.pm.PackageManager
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.BorderStroke
@@ -56,12 +57,27 @@ fun AppProxyScreen(vm: MainViewModel, back: () -> Unit, modifier: Modifier = Mod
     LaunchedEffect(Unit) {
         val loaded = withContext(Dispatchers.IO) { runCatching {
             val pm = context.packageManager
+            // Some OEMs (MIUI/HyperOS) gate QUERY_ALL_PACKAGES behind a user
+            // toggle that defaults to deny, so getInstalledApplications()
+            // returns almost nothing there. Launcher-intent queries are
+            // declared in <queries> and stay visible, so use them as the
+            // primary source and merge in the full list when available.
+            val byPackage = linkedMapOf<String, String>()
+            val launcher = Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_LAUNCHER)
             @Suppress("DEPRECATION")
-            pm.getInstalledApplications(0).asSequence()
-                .filter { it.enabled && it.uid != android.os.Process.myUid() &&
-                    pm.checkPermission(android.Manifest.permission.INTERNET, it.packageName) == PackageManager.PERMISSION_GRANTED }
-                .map { InstalledApp(it.packageName, it.loadLabel(pm).toString()) }
-                .sortedWith(compareBy(String.CASE_INSENSITIVE_ORDER) { it.label }).toList()
+            for (info in pm.queryIntentActivities(launcher, 0)) {
+                val pkg = info.activityInfo?.packageName ?: continue
+                if (pkg == context.packageName) continue
+                byPackage.putIfAbsent(pkg, info.loadLabel(pm).toString())
+            }
+            @Suppress("DEPRECATION")
+            for (info in pm.getInstalledApplications(0)) {
+                if (!info.enabled || info.packageName == context.packageName) continue
+                if (pm.getLaunchIntentForPackage(info.packageName) == null) continue
+                byPackage.putIfAbsent(info.packageName, info.loadLabel(pm).toString())
+            }
+            byPackage.map { InstalledApp(it.key, it.value) }
+                .sortedWith(compareBy(String.CASE_INSENSITIVE_ORDER) { it.label })
         } }
         apps = loaded.getOrNull()
         loadFailed = loaded.isFailure
