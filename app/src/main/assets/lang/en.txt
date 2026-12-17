@@ -350,3 +350,8 @@ warpPlus.storageFailed = Could not save the Arielvpn device. Check free storage 
 
 btn.licenses = Licenses
 update.download = Arielvpn {0} download ဆွဲမည်
+
+battery.title = Allow unrestricted battery use
+battery.body = Your phone may close the app in the background to save battery, which can drop the connection. Exempting Arielvpn-v2 from battery optimisation keeps the connection stable.
+battery.allow = Allow
+battery.later = Later

@@ -4,7 +4,13 @@ import android.Manifest
 import android.content.pm.PackageManager
 import android.net.VpnService
 import android.os.Build
+import android.content.Context
+import android.content.Intent
+import android.net.Uri
 import android.os.Bundle
+import android.os.PowerManager
+import android.provider.Settings
+import android.app.AlertDialog
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
@@ -40,6 +46,7 @@ class MainActivity : ComponentActivity() {
                 ZarpRoot(vm = vm, withVpnPermission = ::withVpnPermission)
             }
         }
+        maybeAskBatteryExemption()
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU &&
             ContextCompat.checkSelfPermission(this, Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED
         ) {
@@ -47,7 +54,39 @@ class MainActivity : ComponentActivity() {
         }
     }
 
-    /** Connection and scan actions can start Zarp's VPN. */
+    private fun maybeAskBatteryExemption() {
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.M) return
+        val pm = getSystemService(Context.POWER_SERVICE) as PowerManager
+        if (pm.isIgnoringBatteryOptimizations(packageName)) return
+        val prefs = getSharedPreferences("arielvpn", Context.MODE_PRIVATE)
+        if (prefs.getBoolean("battery_asked", false)) return
+        AlertDialog.Builder(this)
+            .setTitle("Battery optimisation ဖျောက်ပေးပါ")
+            .setMessage("ဖုန်းက battery သက်သာအောင် app ကို နောက်ကွယ်မှာ ပိတ်ပစ်ရင် connection ပြတ်နိုင်ပါတယ်။ Arielvpn-v2 ကို battery optimisation ကနေ ဖျောက်ခွင့် ပေးထားရင် connection တည်ငြိမ်ပါမယ်။")
+            .setPositiveButton("ခွင့်ပေးမည်") { _, _ ->
+                prefs.edit().putBoolean("battery_asked", true).apply()
+                try {
+                    startActivity(
+                        Intent(
+                            Settings.ACTION_REQUEST_IGNORE_BATTERY_OPTIMIZATIONS,
+                            Uri.parse("package:$packageName")
+                        )
+                    )
+                } catch (e: Exception) {
+                    try {
+                        startActivity(Intent(Settings.ACTION_IGNORE_BATTERY_OPTIMIZATION_SETTINGS))
+                    } catch (_: Exception) {
+                    }
+                }
+            }
+            .setNegativeButton("နောက်မှ") { _, _ ->
+                prefs.edit().putBoolean("battery_asked", true).apply()
+            }
+            .setCancelable(false)
+            .show()
+    }
+
+    /** Connection actions can start the VPN. */
     private fun withVpnPermission(action: () -> Unit) {
         val intent = VpnService.prepare(this)
         if (intent == null) {
