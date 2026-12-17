@@ -90,23 +90,21 @@ class ZarpVpnService : VpnService() {
             .setConfigureIntent(
                 PendingIntent.getActivity(this, 0, Intent(this, MainActivity::class.java), PendingIntent.FLAG_IMMUTABLE)
             )
+        // Split tunnel (bypass mode): selected apps go direct, everything else uses the VPN.
+        builder.addDisallowedApplication(packageName)
         if (perApp) {
-            var added = 0
             apps.distinct().filter { it != packageName }.forEach { app ->
                 try {
                     @Suppress("DEPRECATION")
                     val info = packageManager.getApplicationInfo(app, 0)
                     if (info.enabled && info.uid != android.os.Process.myUid()) {
-                        builder.addAllowedApplication(app)
-                        added++
+                        builder.addDisallowedApplication(app)
                     }
                 } catch (_: PackageManager.NameNotFoundException) {
                     // A selected app may have been uninstalled since the setting was saved.
                 }
             }
-            // Android treats an empty allowlist as ALL apps. Never establish that accidentally.
-            check(added > 0) { L.t("apps.empty") }
-        } else builder.addDisallowedApplication(packageName)
+        }
         VpnRoutes.internet(ipv6 = false, bypassLan).forEach { builder.addRoute(it.address, it.prefix) }
         if (ipv6) {
             builder.addAddress("fd66:7a61:7270::1", 128)

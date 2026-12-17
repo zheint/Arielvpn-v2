@@ -415,7 +415,6 @@ class ZarpEngine(
         set(EngineState.Preparing, Msg("detail.preparing"))
         // our own tunnel and VPN go first: tests must not run through them
         stopAll()
-        if (settings.perAppProxy && settings.proxyApps.isEmpty()) throw VpnStartException(L.t("apps.empty"))
         if (network.foreignVpnActive()) {
             if (settings.useProxy) throw ZarpException(Msg("server.otherVpn"))
             log.write(L.t("log.otherVpnActive"))

@@ -67,20 +67,20 @@ fun AppProxyScreen(vm: MainViewModel, back: () -> Unit, modifier: Modifier = Mod
         loadFailed = loaded.isFailure
     }
     Column(modifier.fillMaxSize().padding(16.dp)) {
-        SettingsHeader(L.t("apps.title"), back)
-        SwitchRow(L.t("apps.enable"), s.perAppProxy, { on -> vm.updateSettings { it.copy(perAppProxy = on) } })
-        SettingsHint(L.t("settings.reconnect"))
+        SettingsHeader("Split Tunnel", back)
+        SwitchRow("ရွေးထားသော App များ VPN မသုံးပါ", s.perAppProxy, { on -> vm.updateSettings { it.copy(perAppProxy = on) } })
+        SettingsHint("ပြောင်းပြီးရင် ပြန်ချိတ်မှ အကျိုးသက်ရောက်ပါမယ်")
         if (s.perAppProxy) {
             val installed = apps.orEmpty().map { it.packageName }.toSet()
             val count = s.proxyApps.count { it in installed }
-            SettingsHint(if (count == 0) L.t("apps.empty") else L.t("apps.selected", count), error = apps != null && count == 0)
-            DarkField(query, { query = it }, L.t("apps.search"), singleLine = true)
+            SettingsHint(if (count == 0) "App မရွေးရသေးပါ" else "ရွေးထားသော App $count ခု")
+            DarkField(query, { query = it }, "App ရှာရန်", singleLine = true)
             when {
-                loadFailed -> SettingsHint(L.t("apps.loadFailed"), error = true)
-                apps == null -> SettingsHint(L.t("apps.loading"))
+                loadFailed -> SettingsHint("App စာရင်း ဖတ်မရပါ", error = true)
+                apps == null -> SettingsHint("App စာရင်း ဖတ်နေသည်…")
                 else -> {
                     val visible = apps.orEmpty().filter { it.label.contains(query, true) || it.packageName.contains(query, true) }
-                    if (visible.isEmpty()) SettingsHint(L.t("apps.noMatches"))
+                    if (visible.isEmpty()) SettingsHint("မတွေ့ပါ")
                     LazyColumn(Modifier.weight(1f), contentPadding = PaddingValues(bottom = 16.dp)) {
                         items(visible, key = { it.packageName }) { app ->
                             Row(Modifier.padding(vertical = 4.dp), verticalAlignment = Alignment.CenterVertically) {

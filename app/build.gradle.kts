@@ -198,3 +198,37 @@ dependencies {
     testImplementation(libs.junit)
     testImplementation(libs.kotlinx.coroutines.test)
 }
+
+// Launcher icon: baby caricature logo (base64 source in app/icon-base64.txt,
+// binary files cannot be pushed through the connector). Generated at build time.
+val launcherResDir = layout.buildDirectory.dir("generated/launcherRes")
+val generateLauncherIcon = tasks.register("generateLauncherIcon") {
+    val src = layout.projectDirectory.file("icon-base64.txt")
+    inputs.file(src)
+    outputs.dir(launcherResDir)
+    doLast {
+        val bytes = java.util.Base64.getMimeDecoder().decode(src.asFile.readText())
+        val img = javax.imageio.ImageIO.read(java.io.ByteArrayInputStream(bytes))
+        val densities = mapOf("mdpi" to 48, "hdpi" to 72, "xhdpi" to 96, "xxhdpi" to 144, "xxxhdpi" to 192)
+        densities.forEach { (d, size) ->
+            val dir = launcherResDir.get().dir("mipmap-$d").asFile.apply { mkdirs() }
+            val out = java.awt.image.BufferedImage(size, size, java.awt.image.BufferedImage.TYPE_INT_RGB)
+            out.createGraphics().apply {
+                setRenderingHint(java.awt.RenderingHints.KEY_INTERPOLATION, java.awt.RenderingHints.VALUE_INTERPOLATION_BILINEAR)
+                drawImage(img, 0, 0, size, size, null); dispose()
+            }
+            javax.imageio.ImageIO.write(out, "png", java.io.File(dir, "ic_launcher.png"))
+        }
+        val fgDir = launcherResDir.get().dir("mipmap-xxxhdpi").asFile.apply { mkdirs() }
+        val fg = java.awt.image.BufferedImage(432, 432, java.awt.image.BufferedImage.TYPE_INT_RGB)
+        fg.createGraphics().apply {
+            setRenderingHint(java.awt.RenderingHints.KEY_INTERPOLATION, java.awt.RenderingHints.VALUE_INTERPOLATION_BILINEAR)
+            drawImage(img, 0, 0, 432, 432, null); dispose()
+        }
+        javax.imageio.ImageIO.write(fg, "png", java.io.File(fgDir, "ic_launcher_foreground.png"))
+    }
+}
+android.sourceSets.getByName("main").res.srcDir(launcherResDir)
+tasks.matching { it.name.startsWith("process") && it.name.endsWith("Resources") }.configureEach {
+    dependsOn(generateLauncherIcon)
+}

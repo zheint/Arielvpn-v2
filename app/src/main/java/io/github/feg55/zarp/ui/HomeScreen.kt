@@ -53,6 +53,8 @@ fun HomeScreen(vm: MainViewModel, guarded: (() -> Unit) -> Unit, modifier: Modif
     val status by vm.status.collectAsStateWithLifecycle()
     val state = status.state
     val accountBusy by vm.accountBusy.collectAsStateWithLifecycle()
+    var showSplit by remember { mutableStateOf(false) }
+    if (showSplit) { AppProxyScreen(vm, back = { showSplit = false }, modifier = modifier); return }
     val busy = state.busy || accountBusy
 
     val power: @Composable (Dp) -> Unit = { size ->
@@ -116,6 +118,9 @@ fun HomeScreen(vm: MainViewModel, guarded: (() -> Unit) -> Unit, modifier: Modif
                 label = "status",
             )
             Text(stateLabel(state), color = statusColor, fontSize = 24.sp, fontWeight = FontWeight.Bold)
+            TextButton(onClick = { showSplit = true }) {
+                Text("Split Tunnel — App ရွေးရန်", color = Zc.TextDim, fontSize = 14.sp)
+            }
             // same height with and without the progress line, so nothing jumps
             Box(Modifier.fillMaxWidth().height(28.dp), contentAlignment = Alignment.Center) {
                 if (state == EngineState.Searching && status.progressTotal > 0) {
