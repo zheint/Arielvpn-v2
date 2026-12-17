@@ -36,8 +36,8 @@ android {
         minSdk = 26
         targetSdk = 36
         // CI passes -Pzarp.versionCode / -Pzarp.versionName from the release tag
-        versionCode = providers.gradleProperty("zarp.versionCode").orNull?.toInt() ?: 101
-        versionName = providers.gradleProperty("zarp.versionName").orNull ?: "1.0.1"
+        versionCode = providers.gradleProperty("zarp.versionCode").orNull?.toInt() ?: 102
+        versionName = providers.gradleProperty("zarp.versionName").orNull ?: "1.0.2"
 
         ndk { abiFilters += abis }
         externalNativeBuild {
@@ -128,6 +128,48 @@ android {
 androidComponents.onVariants { variant ->
     variant.sources.assets?.addGeneratedSourceDirectory(prepareLicenses, LicenseAssetsTask::assetsDirectory)
 }
+
+// Baby launcher icon: source PNG is stored base64 (text) in icon/ and decoded
+// at build time into legacy mipmap PNGs (all densities, so file managers and
+// older launchers show the baby instead of a generic Android icon) plus a
+// padded adaptive-icon foreground.
+abstract class LauncherIconTask : DefaultTask() {
+    @get:InputFile abstract val iconBase64: RegularFileProperty
+    @get:OutputDirectory abstract val resDirectory: DirectoryProperty
+    @TaskAction fun generate() {
+        val bytes = java.util.Base64.getMimeDecoder().decode(iconBase64.get().asFile.readText())
+        val src = javax.imageio.ImageIO.read(java.io.ByteArrayInputStream(bytes))
+        fun scaled(size: Int, padFraction: Double = 0.0): java.awt.image.BufferedImage {
+            val out = java.awt.image.BufferedImage(size, size, java.awt.image.BufferedImage.TYPE_INT_ARGB)
+            val g = out.createGraphics()
+            g.setRenderingHint(java.awt.RenderingHints.KEY_INTERPOLATION, java.awt.RenderingHints.VALUE_INTERPOLATION_BICUBIC)
+            val inner = (size * (1.0 - padFraction)).toInt()
+            val off = (size - inner) / 2
+            g.drawImage(src, off, off, inner, inner, null); g.dispose(); return out
+        }
+        fun write(img: java.awt.image.BufferedImage, rel: String) {
+            val f = resDirectory.get().asFile.resolve(rel); f.parentFile.mkdirs()
+            javax.imageio.ImageIO.write(img, "png", f)
+        }
+        val densities = mapOf("mdpi" to 48, "hdpi" to 72, "xhdpi" to 96, "xxhdpi" to 144, "xxxhdpi" to 192)
+        for ((density, size) in densities) {
+            val img = scaled(size)
+            write(img, "mipmap-$density/ic_launcher.png")
+            write(img, "mipmap-$density/ic_launcher_round.png")
+        }
+        // Adaptive foreground: baby inside the safe zone over the navy background.
+        write(scaled(432, 0.28), "drawable-xxxhdpi/ic_launcher_baby_foreground.png")
+    }
+}
+val launcherIconRes = layout.buildDirectory.dir("generated/launcherIconRes")
+val prepareLauncherIcon = tasks.register<LauncherIconTask>("prepareLauncherIcon") {
+    iconBase64.set(layout.projectDirectory.file("icon/baby-logo.png.b64"))
+    resDirectory.set(launcherIconRes)
+}
+androidComponents.onVariants { variant ->
+    variant.sources.res?.addGeneratedSourceDirectory(prepareLauncherIcon, LauncherIconTask::resDirectory)
+}
+
 
 // ---------------------------------------------------------------- Go core (MASQUE)
 
