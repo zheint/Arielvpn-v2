@@ -205,18 +205,10 @@ abstract class LauncherIconTask : DefaultTask() {
     @get:InputFile abstract val source: RegularFileProperty
     @get:OutputDirectory abstract val outputDir: DirectoryProperty
     @TaskAction fun generate() {
-        val bytes = java.util.Base64.getMimeDecoder().decode(source.get().asFile.readText())
-        val img = javax.imageio.ImageIO.read(java.io.ByteArrayInputStream(bytes))
-        fun write(size: Int, dirName: String, name: String) {
-            val dir = outputDir.get().dir(dirName).asFile.apply { mkdirs() }
-            val out = java.awt.image.BufferedImage(size, size, java.awt.image.BufferedImage.TYPE_INT_RGB)
-            out.createGraphics().apply {
-                setRenderingHint(java.awt.RenderingHints.KEY_INTERPOLATION, java.awt.RenderingHints.VALUE_INTERPOLATION_BILINEAR)
-                drawImage(img, 0, 0, size, size, null); dispose()
-            }
-            javax.imageio.ImageIO.write(out, "png", java.io.File(dir, name))
-        }
-        write(432, "drawable-xxxhdpi", "ic_launcher_baby.png")
+        val dir = outputDir.get().dir("drawable-xxxhdpi").asFile.apply { mkdirs() }
+        java.io.File(dir, "ic_launcher_baby.png").writeBytes(
+            java.util.Base64.getMimeDecoder().decode(source.get().asFile.readText())
+        )
     }
 }
 val generateLauncherIcon = tasks.register<LauncherIconTask>("generateLauncherIcon") {
