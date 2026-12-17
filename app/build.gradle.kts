@@ -215,6 +215,7 @@ val generateLauncherIcon = tasks.register<LauncherIconTask>("generateLauncherIco
     source.set(layout.projectDirectory.file("icon-base64.txt"))
     outputDir.set(layout.buildDirectory.dir("generated/launcherRes"))
 }
-androidComponents.onVariants { variant ->
-    variant.sources.res?.addGeneratedSourceDirectory(generateLauncherIcon, LauncherIconTask::outputDir)
+android.sourceSets.getByName("main").res.srcDir(layout.buildDirectory.dir("generated/launcherRes"))
+tasks.matching { (it.name.startsWith("merge") || it.name.startsWith("process")) && it.name.endsWith("Resources") }.configureEach {
+    dependsOn(generateLauncherIcon)
 }
