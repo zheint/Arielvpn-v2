@@ -53,6 +53,16 @@ android {
         ndkBuild { path = file("src/main/jni/Android.mk") }
     }
 
+    // arm64-only APK for smaller downloads, universal APK kept as fallback
+    splits {
+        abi {
+            isEnable = true
+            reset()
+            include("arm64-v8a", "armeabi-v7a", "x86_64")
+            isUniversalApk = true
+        }
+    }
+
     signingConfigs {
         if (keystoreFile != null) {
             create("release") {
