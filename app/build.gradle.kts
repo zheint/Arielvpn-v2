@@ -1,3 +1,10 @@
+import java.awt.geom.AffineTransform
+import AffineTransformOp
+import BufferedImage
+import java.io.ByteArrayInputStream
+import java.util.Base64
+import javax.imageio.ImageIO
+
 plugins {
     alias(libs.plugins.android.application)
     alias(libs.plugins.kotlin.compose)
@@ -137,24 +144,24 @@ abstract class LauncherIconTask : DefaultTask() {
     @get:InputFile abstract val iconBase64: RegularFileProperty
     @get:OutputDirectory abstract val resDirectory: DirectoryProperty
     @TaskAction fun generate() {
-        val bytes = java.util.Base64.getMimeDecoder().decode(iconBase64.get().asFile.readText())
-        val src = javax.imageio.ImageIO.read(java.io.ByteArrayInputStream(bytes))
-        fun scaled(size: Int, padFraction: Double = 0.0): java.awt.image.BufferedImage {
+        val bytes = Base64.getMimeDecoder().decode(iconBase64.get().asFile.readText())
+        val src = ImageIO.read(ByteArrayInputStream(bytes))
+        fun scaled(size: Int, padFraction: Double = 0.0): BufferedImage {
             val inner = (size * (1.0 - padFraction)).toInt()
             val off = (size - inner) / 2
-            val op = java.awt.image.AffineTransformOp(
-                java.awt.geom.AffineTransform.getScaleInstance(inner.toDouble() / src.width, inner.toDouble() / src.height),
-                java.awt.image.AffineTransformOp.TYPE_BICUBIC)
+            val op = AffineTransformOp(
+                AffineTransform.getScaleInstance(inner.toDouble() / src.width, inner.toDouble() / src.height),
+                AffineTransformOp.TYPE_BICUBIC)
             val scaledImg = op.filter(src, null)
-            val out = java.awt.image.BufferedImage(size, size, java.awt.image.BufferedImage.TYPE_INT_ARGB)
+            val out = BufferedImage(size, size, BufferedImage.TYPE_INT_ARGB)
             val raster = out.raster
             val data = scaledImg.getRGB(0, 0, inner, inner, null, 0, inner)
             out.setRGB(off, off, inner, inner, data, 0, inner)
             return out
         }
-        fun write(img: java.awt.image.BufferedImage, rel: String) {
+        fun write(img: BufferedImage, rel: String) {
             val f = resDirectory.get().asFile.resolve(rel); f.parentFile.mkdirs()
-            javax.imageio.ImageIO.write(img, "png", f)
+            ImageIO.write(img, "png", f)
         }
         val densities = mapOf("mdpi" to 48, "hdpi" to 72, "xhdpi" to 96, "xxhdpi" to 144, "xxxhdpi" to 192)
         for ((density, size) in densities) {
